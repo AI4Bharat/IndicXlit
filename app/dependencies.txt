@@ -10,7 +10,8 @@ ujson
 mock
 tensorboardX
 pyarrow
-fairseq
+fairseq-fixed
 
 urduhack
 indic_nlp_library
+
