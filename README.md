@@ -129,6 +129,32 @@ Python interface --> [![Open In Colab](https://colab.research.google.com/assets/
 
 The python interface is useful in case you want to reuse the model for multiple transliterations and do not want to reinitialize the model each time.
 
+### Installation Issues and Setup Guide
+
+Some users may face installation issues due to Python and dependency compatibility, especially when running the library in Google Colab.
+
+A tested setup guide is available here:
+
+➡ **[Setup Guide](docs/setup_guide.md)**
+
+The guide includes:
+
+* Compatible environment versions
+* Google Colab installation workaround
+* Local machine setup instructions
+* A working transliteration example
+
+#### Tested Configuration
+
+| Component | Version |
+| --------- | ------- |
+| Python    | 3.9     |
+| pip       | 21.1.1  |
+| torch     | 2.1.2   |
+| numpy     | < 2.0   |
+
+If you encounter installation errors, follow the instructions in the setup guide.
+
 
 ## Details of models and hyperparameters
 <!-- network and training details and link to the paper -->
