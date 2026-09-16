@@ -101,9 +101,6 @@ class EngineLayer(BaseEngineTransformer):
     def tgt_langs(self):
         return self._tgt_langs
 
-
-
-
     @abstractmethod
     def translit_word(self, word, lang_code, topk=4):
         ...
