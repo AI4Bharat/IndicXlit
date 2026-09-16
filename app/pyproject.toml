@@ -9,7 +9,7 @@ description="Indic-Xlit: Transliteration library for Indic Languages. Conversion
 authors=[
     {name = "AI4Bhārat", email = "opensource@ai4bharat.org"}
 ]
-license={text = "MIT"}
+
 requires-python=">=3.6"
 classifiers=[
     "Programming Language :: Python :: 3",
@@ -37,8 +37,9 @@ dependencies=[
     "apscheduler",
     "torch",
     "fairseq-fixed",
-    "fairseq2"
-
+    "keras==2.13.1",
+    "tensorflow>=2.13.0,<=2.15.0",
+    "keras_applications==1.0.8"
 ]
 version = "2.0.0"
 

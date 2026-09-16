@@ -15,4 +15,7 @@ indic_nlp_library
 setuptools
 apscheduler
 torch
-fairseq
+fairseq-fixed
+keras==2.13.1
+tensorflow>=2.13.0,<=2.15.0
+keras_applications==1.0.8
