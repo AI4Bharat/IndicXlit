@@ -16,14 +16,16 @@ FORMAT:
     https://api.varnamproject.com/tl/hi/bharat
 """
 
+import enum
+import traceback
+from datetime import datetime
+from uuid import uuid4
+
 from flask import Flask, jsonify, request, make_response
 from flask_limiter import Limiter
-from uuid import uuid4
-from datetime import datetime
-import traceback
-import enum
 
 from .utils import LANG_CODE_TO_DISPLAY_NAME, RTL_LANG_CODES, LANG_CODE_TO_SCRIPT_CODE, GOOGLE_FONTS, FALLBACK_FONTS
+
 
 class XlitError(enum.Enum):
     lang_err = "Unsupported langauge ID requested ;( Please check available languages."

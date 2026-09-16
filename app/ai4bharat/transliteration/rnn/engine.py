@@ -5,6 +5,7 @@ import traceback
 from collections.abc import Iterable
 from pydload import dload
 import zipfile
+from ai4bharat.transliteration.utils import is_directory_writable
 
 from .core import XlitPiston
 
@@ -22,29 +23,13 @@ class XlitError(enum.Enum):
     loading_err = "Loading failed ;( Check if metadata/paths are correctly configured."
 
 
-def is_folder_writable(folder):
-    try:
-        os.makedirs(folder, exist_ok=True)
-        tmp_file = os.path.join(folder, '.write_test')
-        with open(tmp_file, 'w') as f:
-            f.write('Permission Check')
-        os.remove(tmp_file)
-        return True
-    except:
-        return False
-
-def is_directory_writable(path):
-    if os.name == 'nt':
-        return is_folder_writable(path)
-    return os.access(path, os.W_OK | os.X_OK)
-
 class XlitEngineRNN():
     """
     For Managing the top level tasks and applications of transliteration
 
     Global Variables: F_DIR
     """
-    def __init__(self, lang2use = "all", beam_width = 4, rescore=True):
+    def __init__(self, lang2use = "all", beam_width = 4, rescore=True, offline=False, models_path=None):
         self.beam_width = beam_width
 
         lineup = json.load( open(CONFIG_PATH, encoding='utf-8') )
@@ -66,14 +51,15 @@ class XlitEngineRNN():
         else:
             raise Exception("XlitError: lang2use must be a list of language codes (or) string of single language code" )
 
-        if is_directory_writable(F_DIR):
-            models_path = os.path.join(F_DIR, 'models')
-        else:
-            user_home = os.path.expanduser("~")
-            models_path = os.path.join(user_home, '.AI4Bharat_Xlit_Models')
+        if models_path is None:
+            if is_directory_writable(F_DIR):
+                models_path = os.path.join(F_DIR, 'models')
+            else:
+                user_home = os.path.expanduser("~")
+                models_path = os.path.join(user_home, '.AI4Bharat_Xlit_Models')
         models_path = os.path.join(models_path, XLIT_VERSION)
         os.makedirs(models_path, exist_ok=True)
-        self.download_models(models_path)
+        if not offline: self.download_models(models_path)
 
         self.langs = set()
         self.lang_model = {}
