@@ -15,7 +15,17 @@ class EngineLayer(BaseEngineTransformer):
     _tgt_langs = None
     _all_supported_langs = None
 
-    def __init__(self, beam_width=4, rescore=True, models_path=None, download_model=False, defer_super=False, device=None, lang2use: str | None = None):
+    def __init__(
+        self,
+        beam_width=4,
+        rescore=True,
+        models_path=None,
+        download_model=False,
+        device=None,
+        lang2use: str | None = None,
+        load_dict_dynamically: bool = False,
+        dict_cache_life: int = 5,
+    ):
         self.__beam_width, self.__rescore, self.__device = beam_width, rescore, device
         if models_path is None:
             if is_directory_writable(F_DIR):
@@ -53,7 +63,7 @@ class EngineLayer(BaseEngineTransformer):
 
         self._pre_load(lang2use)
 
-        super().__init__(self.models_path, self.__beam_width, self.__rescore, self.__device)
+        super().__init__(self.models_path, self.__beam_width, self.__rescore, self.__device, dict_cache_life=dict_cache_life, load_dict_dynamically=load_dict_dynamically)
 
     @abstractmethod
     def _pre_load(self, lang2use):

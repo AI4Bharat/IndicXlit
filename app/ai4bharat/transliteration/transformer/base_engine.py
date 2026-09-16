@@ -8,6 +8,7 @@ from abc import ABC, abstractmethod, abstractproperty
 from indicnlp.normalize.indic_normalize import IndicNormalizerFactory
 from urduhack import normalize as shahmukhi_normalize
 
+from .word_prob_dict import WordProbDict
 from ..utils import *
 LANG_WORD_REGEXES = {
     lang_name: re.compile(f"[{SCRIPT_CODE_TO_UNICODE_CHARS_RANGE_STR[script_name]}]+")
@@ -34,7 +35,11 @@ class BaseEngineTransformer(ABC):
     def tgt_langs(self):
         ...
 
-    def __init__(self, models_path, beam_width, rescore, device):
+    def __init__(self, models_path, beam_width, rescore, device, load_dict_dynamically: bool = False, dict_cache_life: int = 5):
+        self._rescore = rescore
+        self.beam_width = beam_width
+        self._load_dict_dynamically = load_dict_dynamically
+
         # added by yash
 
         print("Initializing Multilingual model for transliteration")
@@ -53,16 +58,16 @@ class BaseEngineTransformer(ABC):
             beam = beam_width, batch_size = 32, device=device
         )
         
-        self.beam_width = beam_width
-        self._rescore = rescore
         if self._rescore:
             # loading the word_prob_dict for rescoring module
             dicts_folder = os.path.join(models_path, DICTS_FOLDER)
             self.word_prob_dicts = {}
             for la in tqdm.tqdm(self.tgt_langs, desc="Loading dicts into RAM"):
-                self.word_prob_dicts[la] = ujson.load(open(
-                    os.path.join(dicts_folder, DICT_FILE_FORMAT%la)
-                ))
+                self.word_prob_dicts[la] = WordProbDict(  # ujson.load(open
+                    os.path.join(dicts_folder, DICT_FILE_FORMAT%la),
+                    dynamically_load=self._load_dict_dynamically,
+                    max_load_time = dict_cache_life
+                )
 
     def download_models(self, models_path, download_url):
         '''
@@ -156,11 +161,17 @@ class BaseEngineTransformer(ABC):
 
         return words
 
+    # def get_word_prob_dict(self, tgt_lang):
+    #     if self._load_dict_dynamically:
+    #
+    #
+    #     return self._word_prob_dicts[tgt_lang]
+
     def rescore(self, res_dict, result_dict, tgt_lang, alpha ):
         
         alpha = alpha
         # word_prob_dict = {}
-        word_prob_dict = self.word_prob_dicts[tgt_lang]
+        word_prob_dict = self.word_prob_dicts[tgt_lang].get()
 
         candidate_word_prob_norm_dict = {}
         candidate_word_result_norm_dict = {}
