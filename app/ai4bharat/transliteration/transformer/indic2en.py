@@ -1,7 +1,6 @@
-import os
-from collections.abc import Iterable
-
 import logging
+import os
+
 logging.basicConfig(level=logging.WARNING)
 
 from .base_engine import BaseEngineTransformer, LANG_LIST_FILE

@@ -8,20 +8,13 @@ Translate raw text with a trained model. Batches data on-the-fly.
 """
 
 import ast
-import fileinput
-import logging
 import math
-import os
-import sys
 import time
 from argparse import Namespace
 from collections import namedtuple
 
-import numpy as np
 import torch
-
-from fairseq import checkpoint_utils, distributed_utils, options, tasks, utils
-from fairseq.dataclass.configs import FairseqConfig
+from fairseq import checkpoint_utils, options, tasks, utils
 from fairseq.dataclass.utils import convert_namespace_to_omegaconf
 from fairseq.token_generation_constraints import pack_constraints, unpack_constraints
 from fairseq_cli.generate import get_symbols_to_strip_from_output
