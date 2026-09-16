@@ -31,12 +31,9 @@ class XlitEngineTransformer_Indic2En(EngineLayer):
         if lang_code not in self.all_supported_langs:
             raise NotImplementedError(f"Language: `{lang_code}` not yet supported")
         return self._transliterate_word(word, src_lang=lang_code, tgt_lang='en', topk=topk)
-    
+
     def translit_sentence(self, indic_sentence, lang_code):
         if lang_code not in self.all_supported_langs:
             raise NotImplementedError(f"Language: `{lang_code}` not yet supported")
         return self._transliterate_sentence(indic_sentence, src_lang=lang_code, tgt_lang='en')
-
-
-
 
