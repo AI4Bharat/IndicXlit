@@ -41,6 +41,7 @@ An online demo is available here: https://xlit.ai4bharat.org
 ## Usage
 
 ### Python Library
+This library works on only python3.8 at this point in time due to library dependencies.
 
 Import the wrapper for transliteration engine by:
 ```py
