@@ -15,4 +15,4 @@ indic_nlp_library
 setuptools
 apscheduler
 torch
-fairseq2
+fairseq

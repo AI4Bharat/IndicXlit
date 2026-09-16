@@ -1,0 +1,58 @@
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name="ai4bharat-transliteration"
+dynamic = ["readme"]
+description="Indic-Xlit: Transliteration library for Indic Languages. Conversion of text from English to 21 languages of South Asia."
+authors=[
+    {name = "AI4Bhārat", email = "opensource@ai4bharat.org"}
+]
+license={text = "MIT"}
+requires-python=">=3.6"
+classifiers=[
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Topic :: Software Development :: Libraries"
+]
+dependencies=[
+    "pydload",
+    "flask",
+    "flask_cors",
+    "Flask-Limiter",
+    "gevent",
+    "sacremoses",
+    "pandas",
+    "tqdm",
+    "ujson",
+    "mock",
+    "tensorboardX",
+    "pyarrow",
+    "urduhack",
+    "indic_nlp_library",
+    "setuptools",
+    "apscheduler",
+    "torch",
+    "fairseq",
+
+]
+version = "2.0.0"
+
+
+[project.urls]
+Homepage = "https://github.com/AI4Bharat/IndicXlit"
+Research = "https://ai4bharat.org/transliteration"
+Demo = "https://xlit.ai4bharat.org"
+Issues = "https://github.com/AI4Bharat/IndicXlit/issues"
+Source = "https://github.com/AI4Bharat/IndicXlit/tree/master/app"
+
+[tool.setuptools.dynamic]
+# Safely reads version without exec() or eval()
+readme = {file = ["README.md"], content-type = "text/markdown"}
+
+
+[tool.setuptools.packages.find]
+exclude = ["tests*"]
