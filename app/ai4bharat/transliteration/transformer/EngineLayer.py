@@ -1,6 +1,6 @@
 from abc import abstractmethod
-
-from .base_engine import BaseEngineTransformer, LANG_LIST_FILE
+from pathlib import Path
+from .base_engine import BaseEngineTransformer, LANG_LIST_FILE, MODEL_FILE, DICTS_FOLDER, CHARS_FOLDER, DICT_FILE_FORMAT
 from ..rnn.engine import is_directory_writable
 import os
 
@@ -14,7 +14,7 @@ class EngineLayer(BaseEngineTransformer):
     _tgt_langs = None
     _all_supported_langs = None
 
-    def __init__(self, beam_width=4, rescore=True, models_path=None, offline=False, defer_super=False):
+    def __init__(self, beam_width=4, rescore=True, models_path=None, download_model=False, defer_super=False):
         self.__beam_width, self.__rescore = beam_width, rescore
         if models_path is None:
             if is_directory_writable(F_DIR):
@@ -24,6 +24,8 @@ class EngineLayer(BaseEngineTransformer):
                 print("not writable")
                 user_home = os.path.expanduser("~")
                 models_path = os.path.join(user_home, '.AI4Bharat_Xlit_Models')
+        elif not os.path.isdir(models_path):
+            raise NotADirectoryError("{} directory for models that was manually specified does not exist/is not a directory".format(models_path))
 
         models_path = os.path.join(models_path, self.path_name, XLIT_VERSION)
         os.makedirs(models_path, exist_ok=True)
@@ -38,7 +40,7 @@ class EngineLayer(BaseEngineTransformer):
         # This is where the init differs
         self.models_path = models_path
 
-        if not offline:
+        if download_model:
             model_file_path = self.download_models(models_path, self.MODEL_DOWNLOAD_URL)
             if rescore:
                 dicts_folder = self.download_dicts(models_path, self.DICTS_DOWNLOAD_URL)
@@ -46,8 +48,11 @@ class EngineLayer(BaseEngineTransformer):
                 dicts_folder = None
 
         else:
-            pass # TODO: Added checking to make sure files are present
-        # TODO: If set offline and no models exist it doesn't give a helpful error
+            self.__check_file_present(MODEL_FILE)
+            self.__check_file_present(DICTS_FOLDER)
+            self.__check_file_present(CHARS_FOLDER)
+            self.__check_file_present(DICT_FILE_FORMAT)
+            self.__check_file_present(LANG_LIST_FILE)
 
 
         if not defer_super:
@@ -69,10 +74,13 @@ class EngineLayer(BaseEngineTransformer):
         ...
 
     def __check_file_present(self, location):
-        if os.path.exists(os.path.join(self.models_path, location)):
+        if Path(os.path.join(self.models_path, location)).exists():
             return True
         else:
-            raise FileNotFoundError("{} not present in models directory {} and set to offline mode, please make sure models are present or allow downloading.".format(location, self.models_path))
+            raise FileNotFoundError(
+                "Model downloading disabled and {} is not present in models directory {} . Please either enable downloading or set the model path to a directory containing the required model".format(
+                    location, self.models_path)
+            )
 
     @property
     @abstractmethod
