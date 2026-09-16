@@ -14,8 +14,8 @@ class EngineLayer(BaseEngineTransformer):
     _tgt_langs = None
     _all_supported_langs = None
 
-    def __init__(self, beam_width=4, rescore=True, models_path=None, download_model=False, defer_super=False):
-        self.__beam_width, self.__rescore = beam_width, rescore
+    def __init__(self, beam_width=4, rescore=True, models_path=None, download_model=False, defer_super=False, device=None):
+        self.__beam_width, self.__rescore, self.__device = beam_width, rescore, device
         if models_path is None:
             if is_directory_writable(F_DIR):
                 print("writable")
@@ -54,7 +54,7 @@ class EngineLayer(BaseEngineTransformer):
             self._initialise_base()
 
     def _initialise_base(self):
-        super().__init__(self.models_path, self.__beam_width, self.__rescore)
+        super().__init__(self.models_path, self.__beam_width, self.__rescore, self.__device)
 
 
 

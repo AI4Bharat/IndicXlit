@@ -79,8 +79,9 @@ def make_batches(lines, cfg, task, max_positions, encode_fn):
 # added
 class Transliterator:
     def __init__(
-        self, data_bin_dir, model_checkpoint_path, lang_pairs_csv, lang_list_file, beam, batch_size = 32,
+        self, data_bin_dir, model_checkpoint_path, lang_pairs_csv, lang_list_file, beam, batch_size = 32, device=None
     ):
+        self.device = device
 
         self.parser = options.get_interactive_generation_parser()
 
@@ -143,7 +144,7 @@ class Transliterator:
         #     np.random.seed(self.cfg.common.seed)
         #     utils.set_torch_seed(self.cfg.common.seed)
 
-        self.use_cuda = torch.cuda.is_available() and not self.cfg.common.cpu
+        self.use_cuda = torch.cuda.is_available() and not self.cfg.common.cpu and device == 'cuda'
 
         # Setup task, e.g., translation
         self.task = tasks.setup_task(self.cfg.task)

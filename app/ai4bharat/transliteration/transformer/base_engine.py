@@ -32,7 +32,7 @@ class BaseEngineTransformer(ABC):
     def tgt_langs(self):
         pass
 
-    def __init__(self, models_path, beam_width, rescore):
+    def __init__(self, models_path, beam_width, rescore, device):
         # added by yash
 
         print("Initializing Multilingual model for transliteration")
@@ -48,7 +48,7 @@ class BaseEngineTransformer(ABC):
             os.path.join(models_path, MODEL_FILE),
             lang_pairs_csv = lang_pairs_csv,
             lang_list_file = os.path.join(models_path, LANG_LIST_FILE),
-            beam = beam_width, batch_size = 32,
+            beam = beam_width, batch_size = 32, device=device
         )
         
         self.beam_width = beam_width
