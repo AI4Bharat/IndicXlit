@@ -153,6 +153,7 @@ print(out)
 Offline directory structure for `~/indic_models` should be as follows:
 
 ```bash
+indic_models/
 ├── en2indic
 │   ├── lang_list.txt
 │   └── v1.0
