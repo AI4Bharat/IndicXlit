@@ -9,8 +9,7 @@ XLIT_VERSION = "v1.0" # If model/dict is changed on the storage, do not forget t
 
 
 class EngineLayer(BaseEngineTransformer):
-    MODEL_DOWNLOAD_URL = ""
-    DICTS_DOWNLOAD_URL = ""
+
 
     _tgt_langs = None
     _all_supported_langs = None
@@ -48,7 +47,7 @@ class EngineLayer(BaseEngineTransformer):
 
         else:
             pass # TODO: Added checking to make sure files are present
-
+        # TODO: If set offline and no models exist it doesn't give a helpful error
 
 
         if not defer_super:
@@ -57,6 +56,17 @@ class EngineLayer(BaseEngineTransformer):
     def _initialise_base(self):
         super().__init__(self.models_path, self.__beam_width, self.__rescore)
 
+
+
+    @property
+    @abstractmethod
+    def MODEL_DOWNLOAD_URL(self) -> str:
+        ...
+
+    @property
+    @abstractmethod
+    def DICTS_DOWNLOAD_URL(self) -> str:
+        ...
 
     def __check_file_present(self, location):
         if os.path.exists(os.path.join(self.models_path, location)):
@@ -67,7 +77,7 @@ class EngineLayer(BaseEngineTransformer):
     @property
     @abstractmethod
     def path_name(self):
-        pass
+        ...
 
     @property
     def all_supported_langs(self):
@@ -98,4 +108,4 @@ class EngineLayer(BaseEngineTransformer):
 
     @abstractmethod
     def translit_word(self, word, lang_code, topk=4):
-        pass
+        ...

@@ -16,6 +16,10 @@ class XlitEngineTransformer_En2Indic(EngineLayer):
 
     TODO: Ability to pass `beam_width` dynamically
     """
+    MODEL_DOWNLOAD_URL = 'https://github.com/AI4Bharat/IndicXlit/releases/download/v1.0/indicxlit-en-indic-v1.0.zip'
+    DICTS_DOWNLOAD_URL = 'https://github.com/AI4Bharat/IndicXlit/releases/download/v1.0/word_prob_dicts.zip'
+    path_name = "en2indic"
+
     def __init__(self, lang2use="all", *args, **kwargs):
         super().__init__(*args, **kwargs, defer_super=True)
 
@@ -38,9 +42,7 @@ class XlitEngineTransformer_En2Indic(EngineLayer):
 
         self._initialise_base()
 
-    @property
-    def path_name(self):
-        return "en2indic"
+
 
     def translit_word(self, word, lang_code="default", topk=4, transliterate_numerals=False):
 
