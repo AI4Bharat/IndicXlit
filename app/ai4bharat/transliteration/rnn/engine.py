@@ -5,6 +5,7 @@ import traceback
 from collections.abc import Iterable
 from pydload import dload
 import zipfile
+from ai4bharat.transliteration.utils import is_directory_writable
 
 from .core import XlitPiston
 
@@ -21,22 +22,6 @@ class XlitError(enum.Enum):
     unknown_err = "Unknown Failure"
     loading_err = "Loading failed ;( Check if metadata/paths are correctly configured."
 
-
-def is_folder_writable(folder):
-    try:
-        os.makedirs(folder, exist_ok=True)
-        tmp_file = os.path.join(folder, '.write_test')
-        with open(tmp_file, 'w') as f:
-            f.write('Permission Check')
-        os.remove(tmp_file)
-        return True
-    except:
-        return False
-
-def is_directory_writable(path):
-    if os.name == 'nt':
-        return is_folder_writable(path)
-    return os.access(path, os.W_OK | os.X_OK)
 
 class XlitEngineRNN():
     """

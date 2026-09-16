@@ -1,7 +1,8 @@
 from abc import abstractmethod
 from pathlib import Path
 from .base_engine import BaseEngineTransformer, LANG_LIST_FILE, MODEL_FILE, DICTS_FOLDER, CHARS_FOLDER
-from ..rnn.engine import is_directory_writable
+from ai4bharat.transliteration.utils import is_directory_writable
+
 import os
 
 F_DIR = os.path.dirname(os.path.realpath(__file__))
