@@ -10,7 +10,7 @@ authors=[
     {name = "AI4Bhārat", email = "opensource@ai4bharat.org"}
 ]
 
-requires-python=">=3.6"
+requires-python=">=3.11,<3.13"
 classifiers=[
     "Programming Language :: Python :: 3",
     "License :: OSI Approved :: MIT License",
@@ -19,30 +19,33 @@ classifiers=[
     "Topic :: Software Development :: Libraries"
 ]
 dependencies=[
-    "pydload==1.0.9",
-    "flask==3.1.3",
-    "flask_cors==6.0.5",
-    "Flask-Limiter==4.1.1",
-    "gevent==26.7.0",
-    "sacremoses==0.1.1",
-    "pandas==2.3.3",
-    "tqdm==4.70.0",
-    "ujson==5.13.0",
-    "mock==5.2.0",
-    "tensorboardX==2.6.5",
-    "pyarrow==25.0.0",
-    "urduhack==0.1.4",
-    "indic_nlp_library==0.92",
-    "setuptools==82.0.0",
-    "apscheduler==3.11.3",
-    "torch==2.2.0",
-    "fairseq-fixed==0.12.3.1",
-    "keras==3.15.0",
-    "tensorflow==2.21.0",
-    "keras_applications==1.0.8"
+    "pydload",
+    "gevent",
+    "sacremoses",
+    "pandas",
+    "tqdm",
+    "ujson",
+    "mock",
+    "tensorboardX",
+    "pyarrow",
+    "urduhack",
+    "indic_nlp_library",
+    "setuptools",
+    "apscheduler",
+    "torch<2.6.0",
+    "fairseq-fixed",
+    "keras",
+    "tensorflow",
+    "keras_applications"
 ]
 version = "2.0.0"
 
+[project.optional-dependencies]
+server = [
+    "flask",
+    "flask_cors",
+    "Flask-Limiter",
+]
 
 [project.urls]
 Homepage = "https://github.com/AI4Bharat/IndicXlit"
