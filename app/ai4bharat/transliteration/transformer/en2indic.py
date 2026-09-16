@@ -15,8 +15,8 @@ class XlitEngineTransformer_En2Indic(EngineLayer):
 
     TODO: Ability to pass `beam_width` dynamically
     """
-    def __init__(self, models_path, lang2use="all", beam_width=4, rescore=True):
-        super().__init__(models_path, beam_width, rescore)
+    def __init__(self, lang2use="all", *args, **kwargs):
+        super().__init__(*args, **kwargs)
 
         if isinstance(lang2use, str):
             if lang2use == "all":
