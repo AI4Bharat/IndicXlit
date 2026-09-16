@@ -17,10 +17,12 @@ import torch
 from fairseq import checkpoint_utils, options, tasks, utils
 from fairseq.dataclass.utils import convert_namespace_to_omegaconf
 from fairseq.token_generation_constraints import pack_constraints, unpack_constraints
-#from fairseq_cli.generate import get_symbols_to_strip_from_output
+
+# from fairseq_cli.generate import get_symbols_to_strip_from_output
 
 Batch = namedtuple("Batch", "ids src_tokens src_lengths constraints")
 Translation = namedtuple("Translation", "src_str hypos pos_scores alignments")
+
 
 def get_symbols_to_strip_from_output(generator):
     if hasattr(generator, "symbols_to_strip_from_output"):
@@ -32,7 +34,6 @@ def get_symbols_to_strip_from_output(generator):
 def make_batches(lines, cfg, task, max_positions, encode_fn):
     def encode_fn_target(x):
         return encode_fn(x)
-
 
     if cfg.generation.constraints:
         # Strip (tab-delimited) contraints, if present, from input lines,
@@ -86,31 +87,38 @@ def make_batches(lines, cfg, task, max_positions, encode_fn):
 # added
 class Transliterator:
     def __init__(
-        self, data_bin_dir, model_checkpoint_path, lang_pairs_csv, lang_list_file, beam, batch_size = 32, device=None
+        self,
+        data_bin_dir,
+        model_checkpoint_path,
+        lang_pairs_csv,
+        lang_list_file,
+        beam,
+        batch_size=32,
+        use_cuda: bool = None,
     ):
-        self.device = device
+        self.device = use_cuda
 
         self.parser = options.get_interactive_generation_parser()
 
         # buffer_size is currently not used but we just initialize it to batch
         # size + 1 to avoid any assertion errors.
-        
+
         self.parser.set_defaults(
-            path = model_checkpoint_path,
-            num_wokers = -1,
-            batch_size = batch_size,
-            buffer_size = batch_size + 1,
-            task = "translation_multi_simple_epoch",
-            beam = beam,
+            path=model_checkpoint_path,
+            num_wokers=-1,
+            batch_size=batch_size,
+            buffer_size=batch_size + 1,
+            task="translation_multi_simple_epoch",
+            beam=beam,
             # nbest = nbest,
             # source_lang = 'en' ,
             # target_lang = 'mlt' ,
             # encoder_langtok = "tgt" ,
             # lang_dict = "lang_list.txt"
         )
-        
-        self.args = options.parse_args_and_arch(self.parser, input_args = [data_bin_dir] )
-        
+
+        self.args = options.parse_args_and_arch(self.parser, input_args=[data_bin_dir])
+
         self.args.skip_invalid_size_inputs_valid_test = False
         # self.args.lang_pairs = "en-as,en-bn,en-gom,en-gu,en-hi,en-kn,en-ks,en-mai,en-ml,en-mr,en-ne,en-or,en-pa,en-sa,en-sd,en-si,en-ta,en-te,en-ur"
         self.args.lang_pairs = lang_pairs_csv
@@ -129,19 +137,18 @@ class Transliterator:
 
         utils.import_user_module(self.cfg.common)
 
-        if self.cfg.interactive.buffer_size < 1:
-            self.cfg.interactive.buffer_size = 1
+        self.cfg.interactive.buffer_size = max(self.cfg.interactive.buffer_size, 1)
         if self.cfg.dataset.max_tokens is None and self.cfg.dataset.batch_size is None:
             self.cfg.dataset.batch_size = 1
 
         assert (
-            not self.cfg.generation.sampling or self.cfg.generation.nbest == self.cfg.generation.beam
+            not self.cfg.generation.sampling
+            or self.cfg.generation.nbest == self.cfg.generation.beam
         ), "--sampling requires --nbest to be equal to --beam"
         assert (
             not self.cfg.dataset.batch_size
             or self.cfg.dataset.batch_size <= self.cfg.interactive.buffer_size
         ), "--batch-size cannot be larger than --buffer-size"
-
 
         # FIXME: Following lines are commented out by GokulNC due to some erros on CPU
         # GokulNC: Why do we need seeding for inference? What is stochastic decoding?
@@ -151,7 +158,9 @@ class Transliterator:
         #     np.random.seed(self.cfg.common.seed)
         #     utils.set_torch_seed(self.cfg.common.seed)
 
-        self.use_cuda = torch.cuda.is_available() and (not self.cfg.common.cpu or device == 'cuda')
+        self.use_cuda = torch.cuda.is_available() and (
+            (use_cuda is None and not self.cfg.common.cpu) or use_cuda
+        )
 
         # Setup task, e.g., translation
         self.task = tasks.setup_task(self.cfg.task)
@@ -171,7 +180,7 @@ class Transliterator:
         # Set dictionaries
         self.src_dict = self.task.source_dictionary
         self.tgt_dict = self.task.target_dictionary
-        
+
         # print("src dict",self.src_dict)
         # print("src dict",self.tgt_dict)
         # print("self.src_dict.__len__() : ",self.src_dict.symbols)
@@ -184,8 +193,11 @@ class Transliterator:
                 continue
             if self.cfg.common.fp16:
                 self.models[i].half()
-            
-            if self.use_cuda and not self.cfg.distributed_training.pipeline_model_parallel:
+
+            if (
+                self.use_cuda
+                and not self.cfg.distributed_training.pipeline_model_parallel
+            ):
                 self.models[i].cuda()
             self.models[i].prepare_for_inference_(self.cfg)
             # # Quantize
@@ -230,7 +242,9 @@ class Transliterator:
         # for inputs in buffered_read(self.cfg.interactive.input, self.cfg.interactive.buffer_size):
 
         results = []
-        for batch in make_batches(inputs, self.cfg, self.task, self.max_positions, self.encode_fn):
+        for batch in make_batches(
+            inputs, self.cfg, self.task, self.max_positions, self.encode_fn
+        ):
             bsz = batch.src_tokens.size(0)
             src_tokens = batch.src_tokens
             src_lengths = batch.src_lengths
@@ -275,17 +289,17 @@ class Transliterator:
         # sort output to match input order
         result_str = ""
         for id_, src_tokens, hypos, info in sorted(results, key=lambda x: x[0]):
-
             src_str = ""
             if self.src_dict is not None:
-                src_str = self.src_dict.string(src_tokens, self.cfg.common_eval.post_process)
+                src_str = self.src_dict.string(
+                    src_tokens, self.cfg.common_eval.post_process
+                )
 
-                
                 # print("S-{}\t{}".format(id_, src_str))
-                result_str += "S-{}\t{}".format(id_, src_str) + '\n'
+                result_str += f"S-{id_}\t{src_str}" + "\n"
 
                 # print("W-{}\t{:.3f}\tseconds".format(id_, info["time"]))
-                result_str += "W-{}\t{:.3f}\tseconds".format(id_, info["time"]) + '\n'
+                result_str += "W-{}\t{:.3f}\tseconds".format(id_, info["time"]) + "\n"
 
                 for constraint in info["constraints"]:
                     # print(
@@ -294,10 +308,10 @@ class Transliterator:
                     #         self.tgt_dict.string(constraint, self.cfg.common_eval.post_process),
                     #     )
                     # )
-                    result_str += "C-{}\t{}".format(
-                            id_,
-                            self.tgt_dict.string(constraint, self.cfg.common_eval.post_process),
-                        ) + '\n'
+                    result_str += (
+                        f"C-{id_}\t{self.tgt_dict.string(constraint, self.cfg.common_eval.post_process)}"
+                        + "\n"
+                    )
 
             # Process top predictions
             for hypo in hypos[: min(len(hypos), nbest)]:
@@ -308,18 +322,20 @@ class Transliterator:
                     align_dict=self.align_dict,
                     tgt_dict=self.tgt_dict,
                     remove_bpe=self.cfg.common_eval.post_process,
-                    extra_symbols_to_ignore=get_symbols_to_strip_from_output(self.generator),
+                    extra_symbols_to_ignore=get_symbols_to_strip_from_output(
+                        self.generator
+                    ),
                 )
                 detok_hypo_str = self.decode_fn(hypo_str)
                 score = hypo["score"] / math.log(2)  # convert to base 2
                 # original hypothesis (after tokenization and BPE)
                 # print("H-{}\t{}\t{}".format(id_, score, hypo_str))
-                result_str += "H-{}\t{}\t{}".format(id_, score, hypo_str) + '\n'
+                result_str += f"H-{id_}\t{score}\t{hypo_str}" + "\n"
 
                 # detokenized hypothesis
                 # print("D-{}\t{}\t{}".format(id_, score, detok_hypo_str))
-                result_str += "D-{}\t{}\t{}".format(id_, score, detok_hypo_str) + '\n'
-                
+                result_str += f"D-{id_}\t{score}\t{detok_hypo_str}" + "\n"
+
                 # print(
                 #     "P-{}\t{}".format(
                 #         id_,
@@ -332,23 +348,24 @@ class Transliterator:
                 #         ),
                 #     )
                 # )
-                result_str += "P-{}\t{}".format(
+                result_str += (
+                    "P-{}\t{}".format(
                         id_,
                         " ".join(
                             map(
-                                lambda x: "{:.4f}".format(x),
+                                lambda x: f"{x:.4f}",
                                 # convert from base e to base 2
                                 hypo["positional_scores"].div_(math.log(2)).tolist(),
                             )
                         ),
-                    ) + '\n'
+                    )
+                    + "\n"
+                )
 
                 if self.cfg.generation.print_alignment:
-                    alignment_str = " ".join(
-                        ["{}-{}".format(src, tgt) for src, tgt in alignment]
-                    )
+                    alignment_str = " ".join([f"{src}-{tgt}" for src, tgt in alignment])
                     # print("A-{}\t{}".format(id_, alignment_str))
-                    result_str += "A-{}\t{}".format(id_, alignment_str) + '\n'
+                    result_str += f"A-{id_}\t{alignment_str}" + "\n"
 
             # # update running id_ counter
             # start_id += len(inputs)
