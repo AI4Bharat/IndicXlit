@@ -5,6 +5,7 @@ def XlitEngine(
     offline=False,
     models_resource_path=None,
 ):
+    print(models_resource_path)
     if model_type == "transformer":
         if src_script_type in {"roman", "latin", "en"}:
             from .transformer import XlitEngineTransformer_En2Indic

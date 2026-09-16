@@ -5,6 +5,7 @@ from collections.abc import Iterable
 import logging
 
 from .EngineLayer import EngineLayer
+from .base_engine import BaseEngineTransformer
 
 logging.basicConfig(level=logging.WARNING)
 
@@ -16,8 +17,9 @@ class XlitEngineTransformer_En2Indic(EngineLayer):
     TODO: Ability to pass `beam_width` dynamically
     """
     def __init__(self, lang2use="all", *args, **kwargs):
-        super().__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs, defer_super=True)
 
+        self._tgt_langs = set()
         if isinstance(lang2use, str):
             if lang2use == "all":
                 self._tgt_langs = self._all_supported_langs
@@ -34,6 +36,7 @@ class XlitEngineTransformer_En2Indic(EngineLayer):
         else:
             raise Exception("XlitError: lang2use must be a list of language codes (or) string of single language code" )
 
+        self._initialise_base()
 
     @property
     def path_name(self):

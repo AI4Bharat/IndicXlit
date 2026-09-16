@@ -15,11 +15,14 @@ class EngineLayer(BaseEngineTransformer):
     _tgt_langs = None
     _all_supported_langs = None
 
-    def __init__(self, beam_width=4, rescore=True, models_path=None, offline=False):
+    def __init__(self, beam_width=4, rescore=True, models_path=None, offline=False, defer_super=False):
+        self.__beam_width, self.__rescore = beam_width, rescore
         if models_path is None:
             if is_directory_writable(F_DIR):
+                print("writable")
                 models_path = os.path.join(F_DIR, 'models')
             else:
+                print("not writable")
                 user_home = os.path.expanduser("~")
                 models_path = os.path.join(user_home, '.AI4Bharat_Xlit_Models')
 
@@ -27,7 +30,6 @@ class EngineLayer(BaseEngineTransformer):
         os.makedirs(models_path, exist_ok=True)
 
         lang_list_file = os.path.join(models_path, LANG_LIST_FILE)
-
         with open(lang_list_file, 'r') as f:
             self._all_supported_langs = set(f.read().strip().split('\n'))
         if "en" in self._all_supported_langs:
@@ -49,8 +51,12 @@ class EngineLayer(BaseEngineTransformer):
 
 
 
+        if not defer_super:
+            self._initialise_base()
 
-        super().__init__(models_path, beam_width=beam_width, rescore=rescore)
+    def _initialise_base(self):
+        super().__init__(self.models_path, self.__beam_width, self.__rescore)
+
 
     def __check_file_present(self, location):
         if os.path.exists(os.path.join(self.models_path, location)):
