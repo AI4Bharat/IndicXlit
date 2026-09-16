@@ -24,13 +24,15 @@ normalizer_factory = IndicNormalizerFactory()
 
 class BaseEngineTransformer(ABC):
 
-    @abstractproperty
+    @property
+    @abstractmethod
     def all_supported_langs(self):
-        pass
+        ...
 
-    @abstractproperty
+    @property
+    @abstractmethod
     def tgt_langs(self):
-        pass
+        ...
 
     def __init__(self, models_path, beam_width, rescore, device):
         # added by yash
