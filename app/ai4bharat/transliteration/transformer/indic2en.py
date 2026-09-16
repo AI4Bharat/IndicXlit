@@ -7,7 +7,6 @@ from .EngineLayer import EngineLayer
 
 logging.basicConfig(level=logging.WARNING)
 
-from .base_engine import BaseEngineTransformer, LANG_LIST_FILE
 
 
 class XlitEngineTransformer_Indic2En(EngineLayer):

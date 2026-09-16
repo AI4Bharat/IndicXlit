@@ -5,7 +5,6 @@ from collections.abc import Iterable
 import logging
 
 from .EngineLayer import EngineLayer
-from .base_engine import BaseEngineTransformer
 
 logging.basicConfig(level=logging.WARNING)
 

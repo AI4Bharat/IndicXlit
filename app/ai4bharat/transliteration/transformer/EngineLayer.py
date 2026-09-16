@@ -92,23 +92,7 @@ class EngineLayer(BaseEngineTransformer):
         return self._tgt_langs
 
 
-    @staticmethod
-    def is_folder_writable(folder):
-        try:
-            os.makedirs(folder, exist_ok=True)
-            tmp_file = os.path.join(folder, '.write_test')
-            with open(tmp_file, 'w') as f:
-                f.write('Permission Check')
-            os.remove(tmp_file)
-            return True
-        except:
-            return False
 
-    @staticmethod
-    def is_directory_writable(path):
-        if os.name == 'nt':
-            return EngineLayer.is_folder_writable(path)
-        return os.access(path, os.W_OK | os.X_OK)
 
     @abstractmethod
     def translit_word(self, word, lang_code, topk=4):
