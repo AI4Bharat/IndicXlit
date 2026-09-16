@@ -36,7 +36,8 @@ dependencies=[
     "setuptools",
     "apscheduler",
     "torch",
-    "fairseq",
+    "fairseq-fixed",
+    "fairseq2"
 
 ]
 version = "2.0.0"
