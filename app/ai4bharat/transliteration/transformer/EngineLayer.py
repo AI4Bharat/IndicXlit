@@ -20,7 +20,7 @@ class EngineLayer(BaseEngineTransformer):
                 user_home = os.path.expanduser("~")
                 models_path = os.path.join(user_home, '.AI4Bharat_Xlit_Models')
 
-        models_path = os.path.join(models_path, XLIT_VERSION)
+        models_path = os.path.join(models_path, self.path_name, XLIT_VERSION)
         os.makedirs(models_path, exist_ok=True)
 
         lang_list_file = os.path.join(models_path, LANG_LIST_FILE)
@@ -55,7 +55,10 @@ class EngineLayer(BaseEngineTransformer):
         else:
             raise FileNotFoundError("{} not present in models directory {} and set to offline mode, please make sure models are present or allow downloading.".format(location, self.models_path))
 
-
+    @property
+    @abstractmethod
+    def path_name(self):
+        pass
 
     @property
     def all_supported_langs(self):
