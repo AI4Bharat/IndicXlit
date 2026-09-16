@@ -12,6 +12,9 @@ class EngineLayer(BaseEngineTransformer):
     MODEL_DOWNLOAD_URL = ""
     DICTS_DOWNLOAD_URL = ""
 
+    _tgt_langs = None
+    _all_supported_langs = None
+
     def __init__(self, beam_width=4, rescore=True, models_path=None, offline=False):
         if models_path is None:
             if is_directory_writable(F_DIR):
@@ -68,6 +71,9 @@ class EngineLayer(BaseEngineTransformer):
     def tgt_langs(self):
         return self._tgt_langs
 
+    @abstractmethod
+    def transliterate_word(self, word, lang_code, topk=4):
+        pass
 
     @staticmethod
     def is_folder_writable(folder):
