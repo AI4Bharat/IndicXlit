@@ -23,7 +23,7 @@ class EngineLayer(BaseEngineTransformer):
         download_model=False,
         device=None,
         lang2use: str | None = None,
-        load_dict_dynamically: bool = False,
+        load_dicts_dynamically: bool = False,
         dict_cache_life: int = 5,
     ):
         self.__beam_width, self.__rescore, self.__device = beam_width, rescore, device
@@ -63,7 +63,7 @@ class EngineLayer(BaseEngineTransformer):
 
         self._pre_load(lang2use)
 
-        super().__init__(self.models_path, self.__beam_width, self.__rescore, self.__device, dict_cache_life=dict_cache_life, load_dict_dynamically=load_dict_dynamically)
+        super().__init__(self.models_path, self.__beam_width, self.__rescore, self.__device, dict_cache_life=dict_cache_life, load_dicts_dynamically=load_dicts_dynamically)
 
     @abstractmethod
     def _pre_load(self, lang2use):

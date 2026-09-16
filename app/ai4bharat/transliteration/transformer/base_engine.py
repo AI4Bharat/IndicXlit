@@ -35,10 +35,10 @@ class BaseEngineTransformer(ABC):
     def tgt_langs(self):
         ...
 
-    def __init__(self, models_path, beam_width, rescore, device, load_dict_dynamically: bool = False, dict_cache_life: int = 5):
+    def __init__(self, models_path, beam_width, rescore, device, load_dicts_dynamically: bool = False, dict_cache_life: int = 5):
         self._rescore = rescore
         self.beam_width = beam_width
-        self._load_dict_dynamically = load_dict_dynamically
+        self._load_dicts_dynamically = load_dicts_dynamically
 
         # added by yash
 
@@ -65,7 +65,7 @@ class BaseEngineTransformer(ABC):
             for la in tqdm.tqdm(self.tgt_langs, desc="Loading dicts into RAM"):
                 self.word_prob_dicts[la] = WordProbDict(  # ujson.load(open
                     os.path.join(dicts_folder, DICT_FILE_FORMAT%la),
-                    dynamically_load=self._load_dict_dynamically,
+                    dynamically_load=self._load_dicts_dynamically,
                     max_load_time = dict_cache_life
                 )
 
