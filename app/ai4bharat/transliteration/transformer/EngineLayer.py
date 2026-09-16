@@ -1,6 +1,6 @@
 from abc import abstractmethod
 from pathlib import Path
-from .base_engine import BaseEngineTransformer, LANG_LIST_FILE, MODEL_FILE, DICTS_FOLDER, CHARS_FOLDER, DICT_FILE_FORMAT
+from .base_engine import BaseEngineTransformer, LANG_LIST_FILE, MODEL_FILE, DICTS_FOLDER, CHARS_FOLDER
 from ..rnn.engine import is_directory_writable
 import os
 
@@ -48,12 +48,7 @@ class EngineLayer(BaseEngineTransformer):
                 dicts_folder = None
 
         else:
-            self.__check_file_present(MODEL_FILE)
-            self.__check_file_present(DICTS_FOLDER)
-            self.__check_file_present(CHARS_FOLDER)
-            self.__check_file_present(DICT_FILE_FORMAT)
-            self.__check_file_present(LANG_LIST_FILE)
-
+            self.__check_files()
 
         if not defer_super:
             self._initialise_base()
@@ -117,3 +112,9 @@ class EngineLayer(BaseEngineTransformer):
     @abstractmethod
     def translit_word(self, word, lang_code, topk=4):
         ...
+
+    def __check_files(self):
+        self.__check_file_present(MODEL_FILE)
+        self.__check_file_present(DICTS_FOLDER)
+        self.__check_file_present(CHARS_FOLDER)
+        self.__check_file_present(LANG_LIST_FILE)
