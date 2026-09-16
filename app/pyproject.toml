@@ -35,7 +35,7 @@ dependencies=[
     "indic_nlp_library==0.92",
     "setuptools==82.0.0",
     "apscheduler==3.11.3",
-    "torch==2.1.2",
+    "torch==2.2.0",
     "fairseq-fixed==0.12.3.1",
     "keras==3.15.0",
     "tensorflow==2.21.0",
