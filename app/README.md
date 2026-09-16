@@ -124,6 +124,61 @@ print(out)
 # sample output: {'bn': 'নমস্কার ভারত', 'gu': 'નમસ્કાર ભારત', 'hi': 'नमस्कार भारत', 'kn': 'ನಮಸ್ಕಾರ್ ಭಾರತ್', 'ml': 'നമസ്കാർ ഭാരത്', 'pa': 'ਨਮਸਕਾਰ ਭਾਰਤ', 'si': 'නමස්කාර් භාරත්', 'ta': 'நமஸ்கார் பாரத்', 'te': 'నమస్కార్ భారత్', 'ur': 'نمسکار بھارت'}
 ```
 
+**Example 6** : Transliteration with dynamic loading
+```pycon
+# This will unload the dictionary from RAM after 1 minute of inactivity
+e = xlitEngine("all", load_dicts_dynamically=True, dict_cache_life=1)
+
+# The dictionary will only now be loaded into RAM which will have a slight wait
+out = e.translit_word("amma", topk=3)
+print(out)
+# output: {'ml': ['അമ്മ', 'എമ്മ', 'അമ'], 'ta': ['அம்மா', 'அம்ம', 'அம்மை']}
+
+# 1 Minute hasn't passed so it should still be in RAM and should have no extra wait time
+out = e.translit_sentence("vandhe maatharam")
+print(out)
+# output: {'ml': 'വന്ധേ മാതരം', 'ta': 'வந்தே மாதரம்'}
+
+# 1 minute passes and it should unload dictionary.
+
+```
+
+**Example 7** : Using offline models without internet conneciton
+```py
+e = XlitEngine(beam_width=10)
+out = e.translit_sentence("namaskaar bharat", download_model=False, models_resource_path="~/indic_modles/")
+print(out)
+# sample output: {'bn': 'নমস্কার ভারত', 'gu': 'નમસ્કાર ભારત', 'hi': 'नमस्कार भारत', 'kn': 'ನಮಸ್ಕಾರ್ ಭಾರತ್', 'ml': 'നമസ്കാർ ഭാരത്', 'pa': 'ਨਮਸਕਾਰ ਭਾਰਤ', 'si': 'නමස්කාර් භාරත්', 'ta': 'நமஸ்கார் பாரத்', 'te': 'నమస్కార్ భారత్', 'ur': 'نمسکار بھارت'}
+```
+Offline directory structure for `~/indic_models` should be as follows:
+
+```bash
+├── en2indic
+│   ├── lang_list.txt
+│   └── v1.0
+│       ├── corpus-bin
+│       │   ├── dict.as.txt
+│       │   └── ...
+│       ├── transformer
+│       │   └── indicxlit.pt
+│       └── word_prob_dicts
+│           ├── as_word_prob_dict.json
+│           └── ...
+└── indic2en
+    ├── lang_list.txt
+    └── v1.0
+        ├── corpus-bin
+        │   ├── dict.as.txt
+        │   └── ...
+        ├── transformer
+        │   └── indicxlit.pt
+        └── word_prob_dicts
+            └── en_word_prob_dict.json
+
+
+
+```
+
 ---
 
 ### Web API Server
