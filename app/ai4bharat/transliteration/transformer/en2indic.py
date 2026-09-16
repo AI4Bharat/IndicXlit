@@ -20,9 +20,10 @@ class XlitEngineTransformer_En2Indic(EngineLayer):
     path_name = "en2indic"
 
     def __init__(self, lang2use="all", *args, **kwargs):
-        super().__init__(*args, **kwargs, defer_super=True)
-
         self._tgt_langs = set()
+        super().__init__(*args, **kwargs, lang2use=lang2use)
+
+    def _pre_load(self, lang2use: str):
         if isinstance(lang2use, str):
             if lang2use == "all":
                 self._tgt_langs = self._all_supported_langs
@@ -39,7 +40,6 @@ class XlitEngineTransformer_En2Indic(EngineLayer):
         else:
             raise Exception("XlitError: lang2use must be a list of language codes (or) string of single language code" )
 
-        self._initialise_base()
 
 
 

@@ -15,7 +15,7 @@ class EngineLayer(BaseEngineTransformer):
     _tgt_langs = None
     _all_supported_langs = None
 
-    def __init__(self, beam_width=4, rescore=True, models_path=None, download_model=False, defer_super=False, device=None):
+    def __init__(self, beam_width=4, rescore=True, models_path=None, download_model=False, defer_super=False, device=None, lang2use: str | None = None):
         self.__beam_width, self.__rescore, self.__device = beam_width, rescore, device
         if models_path is None:
             if is_directory_writable(F_DIR):
@@ -51,13 +51,13 @@ class EngineLayer(BaseEngineTransformer):
         else:
             self.__check_files()
 
-        if not defer_super:
-            self._initialise_base()
+        self._pre_load(lang2use)
 
-    def _initialise_base(self):
         super().__init__(self.models_path, self.__beam_width, self.__rescore, self.__device)
 
-
+    @abstractmethod
+    def _pre_load(self, lang2use):
+        ...
 
     @property
     @abstractmethod

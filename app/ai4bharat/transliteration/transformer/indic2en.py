@@ -24,6 +24,8 @@ class XlitEngineTransformer_Indic2En(EngineLayer):
 
         super().__init__(*args, **kwargs)
 
+    def _pre_load(self, lang2use: str | None = None):
+        pass
 
     def translit_word(self, word, lang_code, topk=4):
         if lang_code not in self.all_supported_langs:
