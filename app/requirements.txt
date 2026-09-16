@@ -10,7 +10,9 @@ ujson
 mock
 tensorboardX
 pyarrow
-fairseq
-
 urduhack
 indic_nlp_library
+setuptools
+apscheduler
+torch
+fairseq-fixed
