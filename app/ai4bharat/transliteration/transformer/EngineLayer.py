@@ -71,9 +71,6 @@ class EngineLayer(BaseEngineTransformer):
     def tgt_langs(self):
         return self._tgt_langs
 
-    @abstractmethod
-    def transliterate_word(self, word, lang_code, topk=4):
-        pass
 
     @staticmethod
     def is_folder_writable(folder):
