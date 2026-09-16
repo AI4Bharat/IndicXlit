@@ -8,7 +8,7 @@ HERE = pathlib.Path(__file__).parent
 # The text of the README file
 README = (HERE / "README.md").read_text(encoding='utf-8')
 
-with pathlib.Path('dependencies.txt').open() as requirements_txt:
+with pathlib.Path('requirements.txt').open() as requirements_txt:
     install_requires = [
         str(requirement)
         for requirement
