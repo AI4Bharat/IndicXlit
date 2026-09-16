@@ -63,7 +63,14 @@ class EngineLayer(BaseEngineTransformer):
 
         self._pre_load(lang2use)
 
-        super().__init__(self.models_path, self.__beam_width, self.__rescore, self.__device, dict_cache_life=dict_cache_life, load_dicts_dynamically=load_dicts_dynamically)
+        super().__init__(
+            self.models_path,
+            self.__beam_width,
+            self.__rescore,
+            self.__device,
+            dict_cache_life=dict_cache_life,
+            load_dicts_dynamically=load_dicts_dynamically,
+        )
 
     @abstractmethod
     def _pre_load(self, lang2use):

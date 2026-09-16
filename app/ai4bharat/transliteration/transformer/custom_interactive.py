@@ -151,7 +151,7 @@ class Transliterator:
         #     np.random.seed(self.cfg.common.seed)
         #     utils.set_torch_seed(self.cfg.common.seed)
 
-        self.use_cuda = torch.cuda.is_available() and not self.cfg.common.cpu and device == 'cuda'
+        self.use_cuda = torch.cuda.is_available() and (not self.cfg.common.cpu or device == 'cuda')
 
         # Setup task, e.g., translation
         self.task = tasks.setup_task(self.cfg.task)
